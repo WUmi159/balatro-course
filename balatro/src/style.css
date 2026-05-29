@@ -1,0 +1,19 @@
+/* Balatro 游戏全局基础样式 */
+/* 所有组件级样式写在各自 .vue scoped style 里 */
+/* 这里仅保留最基础的滚动条隐藏 */
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(74, 107, 255, 0.3);
+  border-radius: 2px;
+}
+
+button {
+  outline: none;
+}
