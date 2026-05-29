@@ -74,8 +74,10 @@
 
 <script setup>
 import { store } from '../store.js'
+import { audio } from '../audio.js'
 
 function close() {
+  audio.sfx('click')
   store.settingsOpen = false
 }
 

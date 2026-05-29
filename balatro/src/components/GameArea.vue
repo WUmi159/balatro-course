@@ -8,8 +8,8 @@
           <JokerCard
             v-if="joker"
             :joker="joker"
-            :isTriggered="triggeredJokerIds.has(joker.id)"
-            :ref="el => { if (el) jokerRefs.value[idx] = el.$el }"
+            :isTriggered="triggeredJokerIdsArray.includes(joker.id)"
+            :ref="setJokerRef(idx)"
           />
           <div v-else class="joker-empty-slot">
             <span class="empty-plus">+</span>
@@ -137,6 +137,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { store, JOKER_LIBRARY, HAND_BASE, identifyHandType, cardValue, BLINDS } from '../store.js'
+import { audio } from '../audio.js'
 import PokerCard from './PokerCard.vue'
 import JokerCard from './JokerCard.vue'
 import cardBackUrl from '../assets/card-back.jpg'
@@ -162,8 +163,18 @@ function setHandCardRef(cardId) {
   }
 }
 
+// 工厂：为每个 Joker 槽返回稳定 ref setter（同样的 CLAUDE.md 已知踩坑）
+function setJokerRef(idx) {
+  return (el) => {
+    if (el) jokerRefs.value[idx] = el.$el
+    else delete jokerRefs.value[idx]
+  }
+}
+
 // 把 selectedIds Set 暴露为数组（避免 Set 在模板里响应性问题）
 const selectedIdsArray = computed(() => Array.from(store.selectedIds))
+// 把 triggeredJokerIds Set 暴露为数组（同样原因）
+const triggeredJokerIdsArray = computed(() => Array.from(triggeredJokerIds.value))
 
 // ===== 动画状态 =====
 const triggeredJokerIds = ref(new Set())
@@ -205,9 +216,11 @@ function toggleSelect(card) {
   const next = new Set(store.selectedIds)
   if (next.has(card.id)) {
     next.delete(card.id)
+    audio.sfx('cardDeselect')
   } else {
     if (next.size >= 5) return
     next.add(card.id)
+    audio.sfx('cardSelect')
   }
   store.selectedIds = next
 }
@@ -282,6 +295,9 @@ async function handlePlay() {
 
   const selectedCards = store.handCards.filter(c => store.selectedIds.has(c.id))
 
+  // SFX：出牌嗖音
+  audio.sfx('play')
+
   // ===== 步骤 1：选中的牌飞向出牌区 =====
   await flySelectedCardsToPlayArea(selectedCards)
 
@@ -297,6 +313,9 @@ async function handlePlay() {
   store.currentChips = base.chips
   store.currentMult = base.mult
 
+  // SFX：牌型确认琶音
+  audio.sfx('handType')
+
   await sleep(T(200))
 
   // ===== 步骤 3：逐张高亮 + chips 累加 + 飞字 =====
@@ -309,6 +328,8 @@ async function handlePlay() {
 
     // 飞字：蓝色 +N 飞向 chips 块
     spawnFlyText(`+${cv}`, 'fly-text-chip', i)
+    // SFX：每张牌一声叮
+    audio.sfx('chipTick')
 
     await sleep(T(150))
   }
@@ -331,6 +352,8 @@ async function handlePlay() {
     if (ctxAfter.chips !== ctxBefore.chips || ctxAfter.mult !== ctxBefore.mult) {
       // Joker 被触发
       triggeredJokerIds.value = new Set([...triggeredJokerIds.value, ownedJoker.id])
+      // SFX：金光叮
+      audio.sfx('jokerTrigger')
 
       if (ctxAfter.mult !== ctxBefore.mult) {
         const multDiff = ctxAfter.mult / ctxBefore.mult
@@ -364,6 +387,9 @@ async function handlePlay() {
   formulaScore.value = finalScore
   showFormulaBig.value = true
 
+  // SFX：计分爆出
+  audio.sfx('scoreBurst')
+
   await sleep(T(800))
 
   // ===== 步骤 6：blindScore 累加（RAF 插值）=====
@@ -392,9 +418,13 @@ async function handlePlay() {
 
     // PRD §10.2 第 5 条：大盲注通关 → won，不进商店
     if (store.currentBlindIndex >= BLINDS.length - 1) {
+      audio.sfx('gameWon')
       store.gameState = 'won'
       emit('game-won')
     } else {
+      audio.sfx('blindClear')
+      // 稍延迟进商店让通关音响完一半再叠门铃
+      audio.sfx('enterShop', 0.5)
       store.gameState = 'shop'
       // 准备商店
       prepareShop()
@@ -405,6 +435,7 @@ async function handlePlay() {
 
   if (store.handsLeft <= 0) {
     // 失败
+    audio.sfx('lost')
     store.isAnimating = false
     store.gameState = 'lost'
     emit('game-lost')
@@ -426,6 +457,7 @@ async function handleDiscard() {
   if (store.isAnimating || store.selectedIds.size === 0 || store.discardsLeft <= 0) return
 
   store.isAnimating = true
+  audio.sfx('discard')
 
   const toDiscard = store.handCards.filter(c => store.selectedIds.has(c.id))
   store.handCards = store.handCards.filter(c => !store.selectedIds.has(c.id))

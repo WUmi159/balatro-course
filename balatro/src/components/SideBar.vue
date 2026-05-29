@@ -73,15 +73,21 @@
     </div>
 
     <!-- 重新开始 -->
-    <button class="px-btn btn-red restart-btn" @click="$emit('restart')">重新开始</button>
+    <button class="px-btn btn-red restart-btn" @click="restartClick">重新开始</button>
   </aside>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { store, BLINDS } from '../store.js'
+import { audio } from '../audio.js'
 
-defineEmits(['restart'])
+const emit = defineEmits(['restart'])
+
+function restartClick() {
+  audio.sfx('click')
+  emit('restart')
+}
 
 const blind = computed(() => BLINDS[store.currentBlindIndex])
 

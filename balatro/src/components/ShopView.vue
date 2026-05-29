@@ -23,9 +23,9 @@
 
     <div class="shop-footer">
       <!-- AI 建议按钮 -->
-      <button class="px-btn btn-ai-suggest" @click="aiSuggest">🤖 AI 建议</button>
+      <button class="px-btn btn-ai-suggest" @click="aiSuggestClick">🤖 AI 建议</button>
 
-      <button class="px-btn btn-skip" @click="$emit('skip')">跳过 →</button>
+      <button class="px-btn btn-skip" @click="skipClick">跳过 →</button>
     </div>
   </div>
 </template>
@@ -33,6 +33,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { store, JOKER_LIBRARY } from '../store.js'
+import { audio } from '../audio.js'
 import JokerCard from './JokerCard.vue'
 
 const emit = defineEmits(['skip'])
@@ -69,9 +70,12 @@ function boughtStyle(id) {
 function buyJoker(item) {
   if (isBought(item.id) || cantAfford(item) || isSlotFull.value) return
   store.coins -= item.price
-  store.ownedJokers.push({ id: item.id })
-  store.shopBoughtIds.add(item.id)
+  // item 已是 JOKER_LIBRARY 里的完整对象（含 art/name/desc/rarity），整体放进 ownedJokers
+  store.ownedJokers.push({ ...item })
+  // CLAUDE.md 已知踩坑：reactive Set 的 .add() 不触发依赖更新，必须整体替换
+  store.shopBoughtIds = new Set([...store.shopBoughtIds, item.id])
   aiHighlightId.value = null
+  audio.sfx('buy')
 }
 
 // AI 建议：按 price / 估算加分 最低者（最性价比高）
@@ -94,6 +98,15 @@ function aiSuggest() {
   if (best) {
     aiHighlightId.value = best.id
   }
+}
+
+function aiSuggestClick() {
+  audio.sfx('click')
+  aiSuggest()
+}
+function skipClick() {
+  audio.sfx('click')
+  emit('skip')
 }
 </script>
 

@@ -22,7 +22,7 @@
           </div>
         </div>
       </div>
-      <button class="px-btn btn-red" @click="$emit('restart')">重新开始</button>
+      <button class="px-btn btn-red" @click="restartClick">重新开始</button>
     </div>
   </div>
 </template>
@@ -30,13 +30,19 @@
 <script setup>
 import { computed } from 'vue'
 import { store, JOKER_LIBRARY } from '../store.js'
+import { audio } from '../audio.js'
 
 defineProps({ isWon: Boolean })
-defineEmits(['restart'])
+const emit = defineEmits(['restart'])
 
 const ownedJokerDefs = computed(() =>
   store.ownedJokers.map(j => JOKER_LIBRARY.find(x => x.id === j.id)).filter(Boolean)
 )
+
+function restartClick() {
+  audio.sfx('click')
+  emit('restart')
+}
 </script>
 
 <style scoped>

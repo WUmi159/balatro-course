@@ -1,7 +1,7 @@
 <template>
   <div class="app-root">
     <!-- 右上角设置按钮（fixed 浮在 viewport） -->
-    <button class="settings-gear-btn" @click="store.settingsOpen = true">⚙️</button>
+    <button class="settings-gear-btn" @click="openSettings">⚙️</button>
 
     <!-- 设置 Modal -->
     <SettingsModal />
@@ -37,8 +37,9 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { store, BLINDS } from './store.js'
+import { audio } from './audio.js'
 import SideBar from './components/SideBar.vue'
 import GameArea from './components/GameArea.vue'
 import ShopView from './components/ShopView.vue'
@@ -48,9 +49,27 @@ import SettingsModal from './components/SettingsModal.vue'
 // gameAreaRef 不需要了（GameArea 通过 v-if 重新 mount 自动 initialDeal）
 const gameAreaRef = ref(null)
 
+onMounted(() => {
+  audio.init(store.settings.bgmVolume, store.settings.sfxVolume)
+})
+
+watch(
+  () => store.settings.bgmVolume,
+  (v) => { audio.setBgmVolume(v) }
+)
+watch(
+  () => store.settings.sfxVolume,
+  (v) => { audio.setSfxVolume(v) }
+)
+
 function handleRestart() {
   // initGame 重置状态，GameArea v-if 重新 mount 后会自动调用 onMounted → initialDeal
   store.initGame()
+}
+
+function openSettings() {
+  audio.sfx('click')
+  store.settingsOpen = true
 }
 
 function onEnterShop() {
