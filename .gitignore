@@ -1,0 +1,29 @@
+# ===== 通用 =====
+.DS_Store
+*.log
+.env
+.env.*
+build/
+dist/
+
+# ===== Node / Web =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+.vite/
+dist-ssr/
+*.local
+
+# ===== IDE / 编辑器 =====
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*.sw?
+
+# ===== Claude Code =====
+.claude/settings.local.json
