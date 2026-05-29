@@ -69,9 +69,9 @@
 
       <!-- 牌堆：absolute 定位于出牌区右下角 -->
       <div class="deck-pile" ref="deckPileRef">
-        <div class="deck-layer deck-back3"></div>
-        <div class="deck-layer deck-back2"></div>
-        <div class="deck-layer deck-back1"></div>
+        <div class="deck-layer deck-back3" :style="deckLayerStyle"></div>
+        <div class="deck-layer deck-back2" :style="deckLayerStyle"></div>
+        <div class="deck-layer deck-back1" :style="deckLayerStyle"></div>
         <div class="deck-count vt323">{{ store.deck.length }}/52</div>
       </div>
 
@@ -139,6 +139,9 @@ import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { store, JOKER_LIBRARY, HAND_BASE, identifyHandType, cardValue, BLINDS } from '../store.js'
 import PokerCard from './PokerCard.vue'
 import JokerCard from './JokerCard.vue'
+import cardBackUrl from '../assets/card-back.jpg'
+
+const deckLayerStyle = { backgroundImage: `url(${cardBackUrl})` }
 
 const emit = defineEmits(['enter-shop', 'game-won', 'game-lost'])
 
@@ -233,7 +236,7 @@ async function dealCardsAnimation(newCards) {
         position: fixed;
         width: 100px;
         height: 145px;
-        background: linear-gradient(135deg, #6b3ec9, #2d0d6e);
+        background: #b91c1c url(${cardBackUrl}) center/cover no-repeat;
         border: 2px solid #1a0f24;
         border-radius: 10px;
         box-shadow: 0 3px 8px rgba(0,0,0,.5);
@@ -870,7 +873,10 @@ onMounted(() => {
 .deck-layer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #6b3ec9, #2d0d6e);
+  background-color: #b91c1c;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border: 2px solid #1a0f24;
   border-radius: 8px;
 }
@@ -885,6 +891,7 @@ onMounted(() => {
   font-size: 16px;
   color: #ffd166;
   white-space: nowrap;
+  text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;
 }
 
 /* 飞字容器 */
